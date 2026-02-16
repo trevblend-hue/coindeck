@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Coin & Card</title>
+<style>
+  :root {
+    --bg: #0f2027;
+    --card: rgba(255,255,255,0.12);
+    --text: #ffffff;
+    --button: #ffffff;
+    --button-text: #203a43;
+  }
+
+  body.light {
+    --bg: #f2f2f2;
+    --card: #ffffff;
+    --text: #111;
+    --button: #203a43;
+    --button-text: #ffffff;
+  }
+
+  body {
+    font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    transition: background 0.3s;
+  }
+
+  .container {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    padding: 32px;
+    border-radius: 16px;
+    width: 340px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    margin-bottom: 16px;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    background: var(--button);
+    color: var(--button-text);
+    font-weight: 600;
+    transition: transform 0.1s;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .result {
+    margin: 12px 0;
+    font-size: 1.2rem;
+    min-height: 1.5em;
+  }
+
+  .animate {
+    animation: pop 0.3s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .history {
+    text-align: left;
+    font-size: 0.85rem;
+    margin-top: 16px;
+    opacity: 0.85;
+  }
+
+  .toggle {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Coin & Card</h1>
+
+  <button onclick="flipCoin()">Flip Coin</button>
+  <div class="result" id="coinResult"></div>
+
+  <button onclick="bestOfThree()">Best of 3</button>
+
+  <button onclick="drawCard()">Draw Card</button>
+  <div class="result" id="cardResult"></div>
+
+  <div class="toggle">
+    <button onclick="toggleTarot()">Tarot Mode</button>
+    <button onclick="toggleTheme()">Light / Dark</button>
+  </div>
+
+  <div class="history">
+    <strong>History</strong>
+    <ul id="history"></ul>
+  </div>
+</div>
+
+<script>
+  const coinSound = new Audio("https://assets.mixkit.co/sfx/preview/mixkit-coin-win-notification-1992.mp3");
+  const cardSound = new Audio("https://assets.mixkit.co/sfx/preview/mixkit-paper-slide-1530.mp3");
+
+  let history = [];
+  let tarotMode = false;
+
+  const tarotCards = [
+    "The Fool", "The Magician", "The High Priestess",
+    "The Empress", "The Emperor", "The Lovers",
+    "The Chariot", "Strength", "The Hermit",
+    "Wheel of Fortune", "Death", "The Tower",
+    "The Star", "The Moon", "The Sun"
+  ];
+
+  function updateHistory(entry) {
+    history.unshift(entry);
+    if (history.length > 5) history.pop();
+    document.getElementById("history").innerHTML =
+      history.map(h => `<li>${h}</li>`).join("");
+  }
+
+  function flipCoin() {
+    coinSound.play();
+    const result = Math.random() < 0.5 ? "Heads 🪙" : "Tails 🪙";
+    const el = document.getElementById("coinResult");
+    el.textContent = result;
+    el.className = "result animate";
+    updateHistory("Coin: " + result);
+  }
+
+  function bestOfThree() {
+    let heads = 0, tails = 0;
+    for (let i = 0; i < 3; i++) {
+      Math.random() < 0.5 ? heads++ : tails++;
+    }
+    const winner = heads > tails ? "Heads wins 🏆" : "Tails wins 🏆";
+    document.getElementById("coinResult").textContent = winner;
+    updateHistory("Best of 3: " + winner);
+  }
+
+  function drawCard() {
+    cardSound.play();
+    const el = document.getElementById("cardResult");
+    let card;
+
+    if (tarotMode) {
+      card = tarotCards[Math.floor(Math.random() * tarotCards.length)];
+    } else {
+      const suits = ["♠ Spades", "♥ Hearts", "♦ Diamonds", "♣ Clubs"];
+      const values = ["Ace","2","3","4","5","6","7","8","9","10","Jack","Queen","King"];
+      card = `${values[Math.floor(Math.random()*values.length)]} of ${suits[Math.floor(Math.random()*suits.length)]}`;
+    }
+
+    el.textContent = card;
+    el.className = "result animate";
+    updateHistory("Card: " + card);
+  }
+
+  function toggleTarot() {
+    tarotMode = !tarotMode;
+    updateHistory(tarotMode ? "Tarot Mode ON 🔮" : "Tarot Mode OFF 🃏");
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle("light");
+  }
+</script>
+</body>
+</html>
